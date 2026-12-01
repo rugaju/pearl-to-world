@@ -1,0 +1,14 @@
+# Throwaway: serves the tablet check pages. No host ports are published;
+# the Cloudflare Tunnel reaches it over dokploy-network.
+services:
+  pearl-checks:
+    build: .
+    restart: unless-stopped
+    expose:
+      - "80"
+    networks:
+      - dokploy-network
+
+networks:
+  dokploy-network:
+    external: true
