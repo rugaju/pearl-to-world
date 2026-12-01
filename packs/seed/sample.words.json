@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "sample-week",
+  "label": "Sample week",
+  "notes": "Placeholder words for development. Replace with the children's real school words before the first playtest, and check the chunk splits against the phonics programme their school uses.",
+  "words": [
+    {
+      "word": "where",
+      "sentence": "Where is the train going?",
+      "lookAlikes": ["were", "when"],
+      "chunks": ["wh", "ere"],
+      "trickyChunks": [1]
+    },
+    {
+      "word": "said",
+      "sentence": "The driver said go.",
+      "lookAlikes": ["sad", "sand"],
+      "chunks": ["s", "ai", "d"],
+      "trickyChunks": [1]
+    },
+    {
+      "word": "they",
+      "sentence": "They load the crates.",
+      "lookAlikes": ["then", "them"],
+      "chunks": ["th", "ey"],
+      "trickyChunks": [1]
+    },
+    {
+      "word": "ship",
+      "sentence": "The ship is at the port.",
+      "lookAlikes": ["shop", "chip"],
+      "chunks": ["sh", "i", "p"]
+    },
+    {
+      "word": "train",
+      "sentence": "The train is on the track.",
+      "lookAlikes": ["rain", "tram"],
+      "chunks": ["tr", "ai", "n"]
+    }
+  ]
+}

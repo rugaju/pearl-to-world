@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Tablet checks</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="checks.css">
+</head>
+<body>
+<h1>Tablet checks</h1>
+<div class="row">
+  <a class="big" href="speech.html">1. Speech</a>
+  <a class="big" href="storage.html">2. Storage</a>
+  <a class="big" href="touch.html">3. Touch</a>
+</div>
+<pre id="info"></pre>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+function show() {
+  const installed = matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches;
+  document.getElementById('info').textContent = [
+    'Copy these lines into docs/CHECKS.md:',
+    'Network: ' + (navigator.onLine ? 'ONLINE' : 'OFFLINE'),
+    'Running as installed app: ' + (installed ? 'yes' : 'NO (install it from the Chrome menu first)'),
+    'Offline cache ready: ' + (navigator.serviceWorker && navigator.serviceWorker.controller ? 'yes' : 'not yet (reload once while online)'),
+    'Screen: ' + screen.width + ' x ' + screen.height + ' css px, pixel ratio ' + devicePixelRatio,
+    'User agent: ' + navigator.userAgent,
+  ].join('\n');
+}
+show();
+addEventListener('online', show); addEventListener('offline', show);
+if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('controllerchange', show);
+</script>
+</body>
+</html>

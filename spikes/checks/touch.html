@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Check 3: touch</title>
+<link rel="stylesheet" href="checks.css">
+<style>
+  body { padding: 8px; user-select: none; -webkit-user-select: none; }
+  #bar { display: flex; align-items: center; gap: 4px; font-size: 18px; }
+  #bar button { min-height: 56px; margin: 2px; padding: 6px 12px; font-size: 18px; }
+  #slots, #tray { display: flex; flex-wrap: wrap; gap: 14px; padding: 14px; min-height: calc(var(--s) + 28px); }
+  #slots { background: #dde6ee; border-radius: 12px; margin: 8px 0; }
+  .slot { width: calc(var(--s) + 12px); height: calc(var(--s) + 12px); border: 4px dashed #789; border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+  .tile { width: var(--s); height: var(--s); border-radius: 12px; background: #e9a23b; border: 3px solid #7a4d00; display: flex; align-items: center; justify-content: center; font-size: calc(var(--s) * 0.45); font-weight: 700; touch-action: none; }
+  .tile.drag { opacity: 0.85; z-index: 10; position: relative; box-shadow: 0 8px 16px #0006; }
+  .tile.picked { outline: 6px solid #06c; }
+</style>
+</head>
+<body style="--s: 96px">
+<div id="bar">
+  <a href="index.html">&larr;</a>
+  <button id="mode"></button>
+  <button id="size"></button>
+  <button id="reset">Reset</button>
+  <span id="stats"></span>
+</div>
+<div id="slots"></div>
+<div id="tray"></div>
+<script>
+const slots = document.getElementById('slots');
+const tray = document.getElementById('tray');
+let dragMode = true, size = 96, picked = null, startedAt = 0;
+const n = { placed: 0, missed: 0, cancelled: 0 };
+
+function stats() {
+  const filled = slots.querySelectorAll('.tile').length;
+  let s = `${dragMode ? 'DRAG' : 'TAP'} ${size}px | placed ${n.placed} | missed ${n.missed} | cancelled by browser ${n.cancelled} | ${filled}/10 filled`;
+  if (filled === 10 && startedAt) { s += ` | done in ${Math.round((performance.now() - startedAt) / 1000)} s (for notes only; nothing in the game is timed)`; startedAt = 0; }
+  document.getElementById('stats').textContent = s;
+  document.getElementById('mode').textContent = dragMode ? 'Switch to tap' : 'Switch to drag';
+  document.getElementById('size').textContent = size === 96 ? 'Use 56 px tiles' : 'Use 96 px tiles';
+}
+
+function place(tile, slot) {
+  if (slot && !slot.firstChild) { slot.append(tile); n.placed++; } else { tray.append(tile); n.missed++; }
+  stats();
+}
+function slotAt(x, y, tile) {
+  tile.style.pointerEvents = 'none';
+  const el = document.elementFromPoint(x, y);
+  tile.style.pointerEvents = '';
+  return el && el.closest('.slot');
+}
+
+function makeTile(i) {
+  const t = document.createElement('div');
+  t.className = 'tile';
+  t.textContent = i;
+  let sx = 0, sy = 0, dragging = false;
+  t.addEventListener('pointerdown', e => {
+    if (!startedAt) startedAt = performance.now();
+    if (!dragMode) {
+      e.stopPropagation(); // do not also trigger the slot under a placed tile
+      if (picked) picked.classList.remove('picked');
+      picked = picked === t ? null : t;
+      if (picked) t.classList.add('picked');
+      return;
+    }
+    dragging = true; sx = e.clientX; sy = e.clientY;
+    t.setPointerCapture(e.pointerId);
+    t.classList.add('drag');
+  });
+  t.addEventListener('pointermove', e => {
+    if (dragging) t.style.transform = `translate(${e.clientX - sx}px, ${e.clientY - sy}px)`;
+  });
+  const end = (e, cancelled) => {
+    if (!dragging) return;
+    dragging = false;
+    t.classList.remove('drag');
+    t.style.transform = '';
+    if (cancelled) { n.cancelled++; stats(); return; }
+    if (Math.hypot(e.clientX - sx, e.clientY - sy) < 10) return; // a tap, not a drag
+    place(t, slotAt(e.clientX, e.clientY, t));
+  };
+  t.addEventListener('pointerup', e => end(e, false));
+  t.addEventListener('pointercancel', e => end(e, true));
+  return t;
+}
+
+function reset() {
+  slots.innerHTML = ''; tray.innerHTML = ''; picked = null; startedAt = 0;
+  n.placed = n.missed = n.cancelled = 0;
+  document.body.style.setProperty('--s', size + 'px');
+  for (let i = 0; i < 10; i++) {
+    const s = document.createElement('div');
+    s.className = 's slot';
+    s.addEventListener('pointerdown', () => {
+      if (dragMode || !picked) return;
+      const t = picked; picked = null; t.classList.remove('picked');
+      place(t, s);
+    });
+    slots.append(s);
+  }
+  const order = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].sort(() => Math.random() - 0.5);
+  for (const i of order) tray.append(makeTile(i));
+  stats();
+}
+
+document.getElementById('mode').onclick = () => { dragMode = !dragMode; reset(); };
+document.getElementById('size').onclick = () => { size = size === 96 ? 56 : 96; reset(); };
+document.getElementById('reset').onclick = reset;
+reset();
+</script>
+</body>
+</html>

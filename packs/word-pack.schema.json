@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pearl-to-world.local/schemas/word-pack.schema.json",
+  "title": "Word pack",
+  "description": "One child's school words for a week. Drafted by hand or by a model, always approved by an adult before publishing as a PACK_PUBLISHED event.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "label", "words"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 40 },
+    "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "notes": { "type": "string" },
+    "words": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 15,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["word", "sentence", "lookAlikes", "chunks"],
+        "properties": {
+          "word": { "type": "string", "pattern": "^[a-z]+$", "maxLength": 12 },
+          "sentence": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Short spoken context sentence. Must contain the word."
+          },
+          "lookAlikes": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true,
+            "items": { "type": "string", "pattern": "^[a-z]+$", "maxLength": 12 },
+            "description": "Two real words that look similar. Used as the wrong signs in Signal Switch."
+          },
+          "chunks": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "pattern": "^[a-z]+$" },
+            "description": "Letter teams in order. Joined together they must equal the word."
+          },
+          "trickyChunks": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "integer", "minimum": 0 },
+            "description": "Indexes into chunks for the irregular part, highlighted in Letter-Crate Coupling."
+          },
+          "spokenWord": { "type": "string", "description": "Optional respelling when the speech engine mispronounces the word." }
+        }
+      }
+    }
+  }
+}

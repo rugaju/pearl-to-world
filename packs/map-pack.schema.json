@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pearl-to-world.local/schemas/map-pack.schema.json",
+  "title": "Map pack",
+  "description": "One family's map: zones, stations, routes, cargo, seasons, money and quests. Published as a MAP_PUBLISHED event and cached on tablets.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "name", "money", "zones", "nodes", "routes", "cargo", "seasons", "milestones"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "#/$defs/slug" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "notes": { "type": "string", "description": "Free text for the pack author. Not shown to children." },
+    "background": {
+      "type": "string",
+      "description": "Optional path to a background image. When absent the map is drawn from nodes and routes alone."
+    },
+    "money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["currency", "minorUnitsPerMajor", "denominations"],
+      "properties": {
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "minorUnitsPerMajor": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "100 for dollars and cents. 1 for a currency played without a minor unit."
+        },
+        "denominations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["value", "label", "kind"],
+            "properties": {
+              "value": { "type": "integer", "minimum": 1, "description": "In minor units." },
+              "label": { "type": "string", "minLength": 1 },
+              "kind": { "enum": ["coin", "bill"] }
+            }
+          }
+        }
+      }
+    },
+    "zones": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "order"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "name": { "type": "string", "minLength": 1 },
+          "order": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "zone", "role", "x", "y"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "name": { "type": "string", "minLength": 1 },
+          "spokenName": { "type": "string", "description": "Optional respelling for the speech engine when it mispronounces the name." },
+          "zone": { "$ref": "#/$defs/slug" },
+          "role": { "enum": ["headquarters", "station", "port", "border"] },
+          "x": { "type": "number", "minimum": 0, "maximum": 1 },
+          "y": { "type": "number", "minimum": 0, "maximum": 1 },
+          "icon": { "type": "string" }
+        }
+      }
+    },
+    "routes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "from", "to", "miles", "terrain"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "from": { "$ref": "#/$defs/slug" },
+          "to": { "$ref": "#/$defs/slug" },
+          "miles": { "type": "integer", "minimum": 1, "description": "Game miles, not real distance. Keep within the players' number range." },
+          "terrain": { "enum": ["plain", "lake", "river", "forest", "mountain", "savanna", "city", "sea"] },
+          "closedInSeasons": { "type": "array", "items": { "$ref": "#/$defs/slug" }, "uniqueItems": true },
+          "unlockedBy": { "$ref": "#/$defs/slug", "description": "Milestone id. Absent means open from the start." }
+        }
+      }
+    },
+    "cargo": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "plural", "loadedAt"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "name": { "type": "string", "minLength": 1 },
+          "plural": { "type": "string", "minLength": 1 },
+          "icon": { "type": "string" },
+          "loadedAt": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/slug" }, "uniqueItems": true }
+        }
+      }
+    },
+    "seasons": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tags", "byMonth"],
+      "properties": {
+        "tags": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name"],
+            "properties": {
+              "id": { "$ref": "#/$defs/slug" },
+              "name": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "byMonth": {
+          "type": "array",
+          "minItems": 12,
+          "maxItems": 12,
+          "items": { "$ref": "#/$defs/slug" },
+          "description": "Season tag id for January through December."
+        }
+      }
+    },
+    "milestones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "milesPerChild"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "name": { "type": "string", "minLength": 1 },
+          "milesPerChild": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Company Miles needed, multiplied by the number of active children in the family."
+          },
+          "story": { "type": "string", "description": "One spoken sentence when the milestone unlocks." }
+        }
+      }
+    },
+    "quests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "text", "reward"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "text": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "unlockedBy": { "$ref": "#/$defs/slug" },
+          "reward": { "type": "integer", "minimum": 1, "description": "In minor units." }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 40 }
+  }
+}

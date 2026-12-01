@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Check 1: speech</title>
+<link rel="stylesheet" href="checks.css">
+</head>
+<body>
+<a class="back" href="index.html">&larr; Checks</a>
+<h1>1. Speech offline <span id="net"></span></h1>
+<div class="row">
+  <label>Voice <select id="voice"></select></label>
+  <button id="stop">Stop</button>
+</div>
+<div class="row" id="words"></div>
+<div class="row" id="places"></div>
+<div class="row" id="sentences"></div>
+<div class="row" id="spell"></div>
+<pre id="log"></pre>
+<pre id="voices"></pre>
+<script>
+// Throwaway spike: the words are typed here on purpose. The real app reads them from packs.
+const WORDS = ['where', 'said', 'they', 'ship', 'train', 'were', 'when', 'sad', 'then', 'shop'];
+const PLACES = ['Kampala', 'Entebbe', 'Jinja', 'Bwindi', 'Goma'];
+const SENTENCES = ['Where is the train going?', 'Load 8 bunches of bananas in Kampala. Drop 3 at Entebbe.'];
+const SPELL = ['said', 'where'];
+
+const synth = window.speechSynthesis;
+const sel = document.getElementById('voice');
+const log = document.getElementById('log');
+let voices = [];
+
+function note(line) { log.textContent = line + '\n' + log.textContent; }
+
+function loadVoices() {
+  if (!synth) { note('speechSynthesis is NOT available in this browser'); return; }
+  voices = synth.getVoices();
+  sel.innerHTML = '<option value="">(tablet default)</option>' +
+    voices.map((v, i) => `<option value="${i}">${v.name} ${v.lang}${v.localService ? ' local' : ' NETWORK'}</option>`).join('');
+  const pick = voices.findIndex(v => v.lang.replace('_', '-').startsWith('en') && v.localService);
+  if (pick >= 0) sel.value = String(pick);
+  document.getElementById('voices').textContent = voices.length + ' voices:\n' +
+    voices.map(v => `${v.name} | ${v.lang} | localService=${v.localService} | default=${v.default}`).join('\n');
+}
+
+function speak(text, rate) {
+  if (!synth) return;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const v = voices[Number(sel.value)];
+  if (sel.value !== '' && v) { u.voice = v; u.lang = v.lang; } else { u.lang = 'en-US'; }
+  u.rate = rate || 0.9;
+  const t0 = performance.now();
+  let started = false;
+  u.onstart = () => { started = true; note(`"${text}" started after ${Math.round(performance.now() - t0)} ms`); };
+  u.onend = () => { if (!started) note(`"${text}" ended WITHOUT starting (silent)`); };
+  u.onerror = e => note(`"${text}" ERROR: ${e.error}`);
+  synth.speak(u);
+  setTimeout(() => { if (!started) note(`"${text}" still silent after 3 s`); }, 3000);
+}
+
+function buttons(id, label, items, toText) {
+  const row = document.getElementById(id);
+  row.append(label + ' ');
+  for (const item of items) {
+    const b = document.createElement('button');
+    b.textContent = item.length > 22 ? item.slice(0, 20) + '…' : item;
+    b.onclick = () => speak(toText ? toText(item) : item);
+    row.append(b);
+  }
+}
+
+buttons('words', 'Words', WORDS);
+buttons('places', 'Places', PLACES);
+buttons('sentences', 'Sentences', SENTENCES);
+buttons('spell', 'Spell then say', SPELL, w => w.split('').join(', ') + '. ' + w + '.');
+document.getElementById('stop').onclick = () => synth && synth.cancel();
+
+function net() {
+  const el = document.getElementById('net');
+  el.textContent = navigator.onLine ? '(ONLINE: turn on airplane mode for the real test)' : '(offline)';
+  el.className = navigator.onLine ? 'bad' : 'ok';
+}
+net(); addEventListener('online', net); addEventListener('offline', net);
+loadVoices();
+if (synth) synth.onvoiceschanged = loadVoices;
+</script>
+</body>
+</html>

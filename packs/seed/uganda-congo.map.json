@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "uganda-congo",
+  "name": "Uganda to Congo",
+  "notes": "Seed map for the first family. Miles are game units chosen to stay inside a Tier 1 number range; they are not real distances. Positions are schematic and spread out for touch, not surveyed. milesPerChild thresholds are starting values to tune after play.",
+  "money": {
+    "currency": "USD",
+    "minorUnitsPerMajor": 100,
+    "denominations": [
+      { "value": 1, "label": "penny", "kind": "coin" },
+      { "value": 5, "label": "nickel", "kind": "coin" },
+      { "value": 10, "label": "dime", "kind": "coin" },
+      { "value": 25, "label": "quarter", "kind": "coin" },
+      { "value": 100, "label": "one dollar", "kind": "bill" },
+      { "value": 500, "label": "five dollars", "kind": "bill" },
+      { "value": 1000, "label": "ten dollars", "kind": "bill" }
+    ]
+  },
+  "zones": [
+    { "id": "uganda", "name": "Uganda", "order": 1 },
+    { "id": "congo", "name": "Congo", "order": 2 }
+  ],
+  "nodes": [
+    { "id": "kampala", "name": "Kampala", "zone": "uganda", "role": "headquarters", "x": 0.80, "y": 0.22 },
+    { "id": "entebbe", "name": "Entebbe", "zone": "uganda", "role": "port", "x": 0.70, "y": 0.38 },
+    { "id": "jinja", "name": "Jinja", "zone": "uganda", "role": "station", "x": 0.93, "y": 0.16 },
+    { "id": "bwindi", "name": "Bwindi", "zone": "uganda", "role": "station", "x": 0.18, "y": 0.66 },
+    { "id": "goma", "name": "Goma", "zone": "congo", "role": "border", "x": 0.06, "y": 0.88 }
+  ],
+  "routes": [
+    { "id": "kampala-entebbe", "from": "kampala", "to": "entebbe", "miles": 4, "terrain": "lake" },
+    { "id": "kampala-jinja", "from": "kampala", "to": "jinja", "miles": 8, "terrain": "river", "unlockedBy": "nile-bridge" },
+    { "id": "kampala-bwindi", "from": "kampala", "to": "bwindi", "miles": 16, "terrain": "mountain", "unlockedBy": "mountain-line" },
+    { "id": "bwindi-goma", "from": "bwindi", "to": "goma", "miles": 6, "terrain": "forest", "unlockedBy": "congo-border", "closedInSeasons": [] }
+  ],
+  "cargo": [
+    { "id": "bananas", "name": "bunch of bananas", "plural": "bunches of bananas", "loadedAt": ["kampala", "bwindi"] },
+    { "id": "fish", "name": "crate of fish", "plural": "crates of fish", "loadedAt": ["entebbe", "jinja"] },
+    { "id": "sugar", "name": "sack of sugar", "plural": "sacks of sugar", "loadedAt": ["jinja"] },
+    { "id": "coffee", "name": "bag of coffee", "plural": "bags of coffee", "loadedAt": ["bwindi", "kampala"] }
+  ],
+  "seasons": {
+    "tags": [
+      { "id": "dry", "name": "Dry season" },
+      { "id": "rainy", "name": "Rainy season" }
+    ],
+    "byMonth": ["dry", "dry", "rainy", "rainy", "rainy", "dry", "dry", "dry", "rainy", "rainy", "rainy", "dry"]
+  },
+  "milestones": [
+    { "id": "nile-bridge", "name": "Bridge over the Nile", "milesPerChild": 25, "story": "The bridge at Jinja is open. Trains can cross the Nile." },
+    { "id": "mountain-line", "name": "Mountain line to Bwindi", "milesPerChild": 60, "story": "The mountain line is built. Trains can climb to Bwindi." },
+    { "id": "congo-border", "name": "Border crossing to Goma", "milesPerChild": 110, "story": "The border is open. Trains can reach Goma in Congo." }
+  ],
+  "quests": [
+    { "id": "build-hq", "text": "Build your company headquarters in Kampala. It needs a door and a place for one train.", "reward": 50 },
+    { "id": "build-bridge", "text": "Build a bridge long enough for a train to cross the Nile.", "unlockedBy": "nile-bridge", "reward": 75 },
+    { "id": "build-mountain-station", "text": "Build a station for Bwindi with a platform and a roof.", "unlockedBy": "mountain-line", "reward": 75 }
+  ]
+}
