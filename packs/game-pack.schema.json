@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pearl-to-world.local/schemas/game-pack.schema.json",
+  "title": "Game pack",
+  "description": "Tuning that is neither geography nor words: payout, rent, mastery thresholds, shop stock and the settings a new child starts with. All money is in the map pack's minor units.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "name", "payout", "rent", "mastery", "shop", "defaultSettings"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "#/$defs/slug" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "notes": { "type": "string", "description": "Free text for the pack author. Not shown to children." },
+    "payout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["perMile"],
+      "properties": {
+        "perMile": { "type": "integer", "minimum": 1, "description": "Paid to the wallet for each mile of a finished delivery." }
+      }
+    },
+    "rent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["amount"],
+      "properties": {
+        "amount": { "type": "integer", "minimum": 0, "description": "Station rent paid to the wallet on each calendar Friday. 0 turns rent off." }
+      }
+    },
+    "mastery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recognisedSessions", "builtSessions"],
+      "properties": {
+        "recognisedSessions": { "type": "integer", "minimum": 1, "description": "Separate sessions with a first-try correct answer in Signal Switch before a word moves to Letter-Crate Coupling." },
+        "builtSessions": { "type": "integer", "minimum": 1, "description": "Separate sessions with a first-try, no-crane build in Letter-Crate Coupling before a word counts as built." }
+      }
+    },
+    "shop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["items"],
+      "properties": {
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "kind", "minPrice", "maxPrice"],
+            "properties": {
+              "id": { "$ref": "#/$defs/slug" },
+              "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+              "kind": { "enum": ["paint", "horn"] },
+              "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Required for paint." },
+              "hz": { "type": "integer", "minimum": 80, "maximum": 2000, "description": "Required for horn: the pitch of the horn." },
+              "minPrice": { "type": "integer", "minimum": 1 },
+              "maxPrice": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      }
+    },
+    "defaultSettings": {
+      "type": "object",
+      "description": "What a new child starts with. A parent changes these per child behind the parent gate.",
+      "additionalProperties": false,
+      "required": ["numberMax", "operations", "stopsPerTicket", "sentenceCount", "coinSet", "chunked", "runsPerSession"],
+      "properties": {
+        "numberMax": { "type": "integer", "minimum": 5, "maximum": 100, "description": "Every number in a ticket, and every answer, is between 0 and this." },
+        "operations": { "enum": ["add", "subtract", "both"] },
+        "stopsPerTicket": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "sentenceCount": { "type": "integer", "minimum": 2, "maximum": 4 },
+        "coinSet": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "integer", "minimum": 1 },
+          "description": "Denomination values in use. Each must exist in the map pack's money."
+        },
+        "chunked": { "type": "boolean", "description": "Letter teams as one crate (true) or single letters (false)." },
+        "runsPerSession": { "type": "integer", "minimum": 1, "maximum": 10 }
+      }
+    }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 40 }
+  }
+}

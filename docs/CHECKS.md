@@ -4,6 +4,15 @@ Results of the checks in `docs/V1A_BRIEF.md`, run with the throwaway pages in `s
 
 Install first: open the checks address in Chrome on the tablet while online, reload once, then Chrome menu, "Install app" (or "Add to Home screen"). Open it from the home screen for every step below. The front page should say "Running as installed app: yes" and "Offline cache ready: yes".
 
+## Provisional run on a phone (not a tablet result)
+
+Run on 2026-12-04 on a Samsung S24 while the tablets were not yet available. Browser was Microsoft Edge for Android 158 (Chromium), not Chrome, installed to the home screen, 780 x 360 css px, pixel ratio 3. Repeat everything on the real tablets in Chrome.
+
+- **Install and offline:** ran as an installed app, opened offline from cache.
+- **Speech, offline:** all 10 words, 5 place names, 2 sentences and both spell-then-say items reported a start, typically 5 to 20 ms after the tap (one sentence took 1203 ms). The browser listed 0 voices, so the default voice was used and "local" could not be read from the list. Every item was heard. Some Ugandan place names were pronounced with English rules; fix with `spokenName` respellings in the map pack once heard on the tablets. Working decision: build on `speechSynthesis`.
+- **Storage:** persistent storage granted: true. 470 KB used. Records still present offline at 0.19 days. Record count and ids were not captured. 7-day reading due 2026-12-11.
+- **Touch:** not run.
+
 ## Tablets
 
 | | Tablet A | Tablet B |

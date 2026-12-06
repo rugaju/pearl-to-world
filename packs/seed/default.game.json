@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "default",
+  "name": "Default game tuning",
+  "notes": "Starting values to tune after watching play. Payout and prices are sized so a few runs buy one item and the younger setting pays with pennies, nickels and dimes. Mastery thresholds are the plan's proposed 2 and 3.",
+  "payout": { "perMile": 5 },
+  "rent": { "amount": 25 },
+  "mastery": { "recognisedSessions": 2, "builtSessions": 3 },
+  "shop": {
+    "items": [
+      { "id": "paint-red", "name": "Red paint", "kind": "paint", "color": "#d63a2f", "minPrice": 30, "maxPrice": 60 },
+      { "id": "paint-blue", "name": "Blue paint", "kind": "paint", "color": "#2f6fd6", "minPrice": 30, "maxPrice": 60 },
+      { "id": "paint-green", "name": "Green paint", "kind": "paint", "color": "#2f9e4f", "minPrice": 30, "maxPrice": 60 },
+      { "id": "horn-low", "name": "Deep horn", "kind": "horn", "hz": 180, "minPrice": 45, "maxPrice": 80 },
+      { "id": "horn-high", "name": "Whistle horn", "kind": "horn", "hz": 660, "minPrice": 45, "maxPrice": 80 }
+    ]
+  },
+  "defaultSettings": {
+    "numberMax": 10,
+    "operations": "both",
+    "stopsPerTicket": 1,
+    "sentenceCount": 2,
+    "coinSet": [1, 5, 10],
+    "chunked": true,
+    "runsPerSession": 4
+  }
+}

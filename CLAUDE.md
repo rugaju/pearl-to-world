@@ -75,12 +75,12 @@ A game that breaks one of these is wrong, even if it works.
 
 ## Commands
 
-Fill these in once the app is scaffolded.
+Run from `app/`. On Windows, open the folder with an upper-case drive letter (`C:\...`); Vitest fails to find its runner from `c:\...`.
 
 ```
-# install:
-# dev server:
-# tests:
-# build:
-# validate packs:
+npm install              # install
+npm run dev              # dev server
+npm test                 # all unit tests
+npm run build            # type-check, validate packs, build to app/dist
+npm run validate-packs   # validate every file in packs/seed
 ```
